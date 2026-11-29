@@ -1,63 +1,43 @@
-#include <algorithm>
-#include <iomanip>
 #include <iostream>
-#include <vector>
+#include <chrono>
+#include <algorithm>
+#include <random>
 
-#define BAD_MAX(a, b) ((a) > (b) ? (a) : (b))
-
-long long call_count = 0;
-
-float arrmax_macro(const std::vector<float>& x, int n) {
-    ++call_count;
-    if (n == 1) {
-        return x[0];
-    }
-    return BAD_MAX(x[n - 1], arrmax_macro(x, n - 1));
-}
-
-float arrmax_safe(const std::vector<float>& x, int n) {
-    ++call_count;
-    if (n == 1) {
-        return x[0];
-    }
-    return std::max(x[n - 1], arrmax_safe(x, n - 1));
-}
+#define MAX_MACRO(a, b) ((a) > (b) ? (a) : (b))
 
 int main() {
-    std::cout << std::left
-        << std::setw(6) << "n"
-        << std::setw(24) << "Macro: Increasing O(n)"
-        << std::setw(26) << "Macro: Decreasing O(2^n)"
-        << std::setw(20) << "std::max O(n)" << "\n";
-    std::cout << std::string(76, '-') << "\n";
+    constexpr int iterations = 1'000'000'000;
 
-    for (int n = 1; n <= 10; ++n) {
-        std::vector<float> increasing(n);
-        std::vector<float> decreasing(n);
+    volatile int x = 42;
+    volatile int y = 84;
 
-        for (int i = 0; i < n; ++i) {
-            increasing[i] = static_cast<float>(i + 1);
-            decreasing[i] = static_cast<float>(n - i);
-        }
+    //Macro
+    auto start_macro = std::chrono::high_resolution_clock::now();
 
-        call_count = 0;
-        arrmax_macro(increasing, n);
-        long long inc_calls = call_count;
-
-        call_count = 0;
-        arrmax_macro(decreasing, n);
-        long long dec_calls = call_count;
-
-        call_count = 0;
-        arrmax_safe(decreasing, n);
-        long long safe_calls = call_count;
-
-        std::cout << std::left
-            << std::setw(6) << n
-            << std::setw(24) << inc_calls
-            << std::setw(26) << dec_calls
-            << std::setw(20) << safe_calls << "\n";
+    long long macro_result = 0;
+    for (int i = 0; i < iterations; ++i) {
+        macro_result += MAX_MACRO(x + (i % 2), y);
     }
+
+    auto end_macro = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> macro_duration = end_macro - start_macro;
+
+    //std::max
+    auto start_std = std::chrono::high_resolution_clock::now();
+
+    long long std_result = 0;
+    for (int i = 0; i < iterations; ++i) {
+        std_result += std::max((int)(x + (i % 2)), (int)y);
+    }
+
+    auto end_std = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> std_duration = end_std - start_std;
+
+    std::cout << "Iterations: " << iterations << "\n\n";
+    std::cout << "Macro time:     " << macro_duration.count() << " ms\n";
+    std::cout << "std::max time:  " << std_duration.count() << " ms\n";
+
+    if (macro_result == 0 && std_result == 0) std::cout << "";
 
     return 0;
 }
