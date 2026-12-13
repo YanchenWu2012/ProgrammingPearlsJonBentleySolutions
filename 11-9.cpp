@@ -1,48 +1,46 @@
 #include <iostream>
 #include <vector>
+#include <cstdlib>
 #include <algorithm>
 
-int small(const std::vector<int>& x, int k) {
-    if (x.empty() || k <= 0) {
-        return -1;
-    }
+using namespace std;
 
-    int max_val = *std::max_element(x.begin(), x.end());
-    if (max_val < 0) {
-        return -1;
-    }
+int partition(vector<int>& x, int l, int u) {
+    int pivot_idx = l + rand() % (u - l + 1);
+    swap(x[l], x[pivot_idx]);
 
-    std::vector<int> count(static_cast<size_t>(max_val) + 1, 0);
-    for (int val : x) {
-        count[val]++;
-    }
-
-    int distinct_seen = 0;
-    for (int i = 0; i < static_cast<int>(count.size()); ++i) {
-        if (count[i] > 0) {
-            ++distinct_seen;
-            if (distinct_seen == k) {
-                return i;
-            }
+    int t = x[l];
+    int m = l;
+    for (int i = l + 1; i <= u; i++) {
+        if (x[i] < t) {
+            swap(x[++m], x[i]);
         }
     }
-
-    return -1;
+    swap(x[l], x[m]);
+    return m;
 }
 
-static void print_array(const int x[], int n) {
-    std::cout << "[";
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) std::cout << ", ";
-        std::cout << x[i];
+int quickselect(vector<int>& x, int l, int u, int k) {
+    while (l <= u) {
+        int m = partition(x, l, u);
+        if (m == k) {
+            return x[m];
+        }
+        else if (k < m) {
+            u = m - 1;
+        }
+        else {
+            l = m + 1;
+        }
     }
-    std::cout << "]\n";
+    return -1; 
 }
 
 int main() {
-    std::vector<int> data = { 38, 27, 43, 3, 9, 82, 10, 27, 12, 0, 100, 14 };
+    vector<int> x = { 34, 7, 23, 32, 5, 62 };
     int k = 3;
-    std::cout << "data = { 38, 27, 43, 3, 9, 82, 10, 27, 12, 0, 100, 14 } | K = " << k
-        << "\nResult: " << small(data, k) << "\n";
+
+    cout << "the  " << k  << " smallest element is: "
+        << quickselect(x, 0, x.size() - 1, k- 1) << endl;
     return 0;
 }
