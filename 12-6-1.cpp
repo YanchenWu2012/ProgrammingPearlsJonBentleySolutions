@@ -3,7 +3,7 @@
 #include <random>
 #include <vector>
 
-std::vector<int> random_subset_short(int n, int m, std::mt19937& rng) {
+std::vector<int> subset(int n, int m, std::mt19937& rng) {
     std::vector<int> a(n);
     std::iota(a.begin(), a.end(), 0);
     for (int i = 0; i < m; ++i) {
@@ -16,7 +16,7 @@ std::vector<int> random_subset_short(int n, int m, std::mt19937& rng) {
 
 int main() {
     std::mt19937 rng(std::random_device{}());
-    auto sub = random_subset_short(100, 5, rng);
+    auto sub = subset(400, 20, rng);
     for (int x : sub) std::cout << x << ' ';
     std::cout << '\n';
 }
