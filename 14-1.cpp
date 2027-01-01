@@ -2,9 +2,96 @@
 #include <chrono>
 #include <iomanip>
 #include <iostream>
-#include <queue>
 #include <random>
+#include <stdexcept>
+#include <utility>
 #include <vector>
+
+template <typename T, typename Compare = std::less<T>>
+class HeapPriorityQueue {
+public:
+    explicit HeapPriorityQueue(Compare comp = Compare())
+        : comp_(std::move(comp)) {
+    }
+
+    void push(const T& value) {
+        data_.push_back(value);
+        sift_up(data_.size() - 1);
+    }
+
+    void push(T&& value) {
+        data_.push_back(std::move(value));
+        sift_up(data_.size() - 1);
+    }
+
+    bool empty() const noexcept {
+        return data_.empty();
+    }
+
+    std::size_t size() const noexcept {
+        return data_.size();
+    }
+
+    const T& top() const {
+        if (data_.empty()) {
+            throw std::out_of_range("HeapPriorityQueue::top() on empty queue");
+        }
+        return data_.front();
+    }
+
+    void pop() {
+        if (data_.empty()) {
+            throw std::out_of_range("HeapPriorityQueue::pop() on empty queue");
+        }
+        if (data_.size() == 1) {
+            data_.pop_back();
+            return;
+        }
+        data_.front() = std::move(data_.back());
+        data_.pop_back();
+        sift_down(0);
+    }
+
+private:
+    void sift_up(std::size_t idx) {
+        while (idx > 0) {
+            std::size_t parent = (idx - 1) / 2;
+            if (comp_(data_[parent], data_[idx])) {
+                std::swap(data_[parent], data_[idx]);
+                idx = parent;
+            }
+            else {
+                break;
+            }
+        }
+    }
+
+    void sift_down(std::size_t idx) {
+        std::size_t n = data_.size();
+        while (true) {
+            std::size_t left = 2 * idx + 1;
+            std::size_t right = 2 * idx + 2;
+            std::size_t best = idx;
+
+            if (left < n && comp_(data_[best], data_[left])) {
+                best = left;
+            }
+            if (right < n && comp_(data_[best], data_[right])) {
+                best = right;
+            }
+            if (best != idx) {
+                std::swap(data_[idx], data_[best]);
+                idx = best;
+            }
+            else {
+                break;
+            }
+        }
+    }
+
+    std::vector<T> data_;
+    Compare comp_;
+};
 
 template <typename T>
 class SequentialPriorityQueue {
@@ -50,7 +137,7 @@ void do_not_optimize(const T& val) {
 }
 
 int main() {
-    std::mt19937_64 rng(42); 
+    std::mt19937_64 rng(42);
     std::vector<std::size_t> sizes = { 1000, 5000, 10000, 25000, 50000 };
 
     std::cout << std::left
@@ -68,7 +155,7 @@ int main() {
 
         long long heap_checksum = 0;
         double heap_ms = measure_ms([&]() {
-            std::priority_queue<int> pq;
+            HeapPriorityQueue<int> pq;
             for (int x : input) {
                 pq.push(x);
             }
